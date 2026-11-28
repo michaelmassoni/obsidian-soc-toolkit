@@ -1,89 +1,54 @@
-# SOC Toolkit for Obsidian
+<div align="center">
 
-An Obsidian plugin that provides a collection of tools for SOC analysts and cybersecurity professionals. It checks the reputation of IP addresses, domains and URLs using VirusTotal and AbuseIPDB, and defangs and refangs them.
+SOC Toolkit for Obsidian
+===
+
+[![Latest release][release badge]][releases]
+[![Obsidian 1.11.4+][obsidian badge]][install]
+[![Built with TypeScript][ts badge]][ts]
+[![License: GPL-3.0][license badge]][license]
+
+An [Obsidian](https://obsidian.md) plugin for SOC analysts and cybersecurity professionals. Check the
+reputation of IPs, domains and URLs with VirusTotal and AbuseIPDB, and defang or refang them, right
+inside your notes.
+
+[<img src="https://img.shields.io/badge/Install%20in%20Obsidian-7C3AED?style=for-the-badge&logo=obsidian&logoColor=white" alt="Install in Obsidian" height="40">][install]
+
+</div>
+
+## Why SOC Toolkit?
+
+Investigation notes fill up with IOCs. Copying each one into VirusTotal and AbuseIPDB, then pasting
+the verdict back, gets old fast.
+
+- **Reputation in place.** Run one command and each IOC gets its VirusTotal and AbuseIPDB verdict
+  written underneath it.
+- **Defang and refang** a whole note or a selection, without breaking your formatting.
+- **Careful with your data.** Private and reserved addresses, and domains you list, are never sent
+  to third parties. URLs are only looked up, never submitted for scanning.
 
 ## Features
 
-- **Reputation Analysis**
-  - Scans notes for IPv4 and IPv6 addresses, domains and URLs, including defanged ones (e.g. `8[.]8[.]8[.]8`, `evil[.]com`, `hxxps://evil[.]com/login`)
-  - Checks IPs with VirusTotal and AbuseIPDB, and domains and URLs with VirusTotal
-  - URLs are only looked up, never submitted for scanning
-  - Caches results to minimise API calls, and skips IOCs that are already annotated
-  - Never sends private or reserved addresses (e.g. `10.0.0.0/8`, `192.168.0.0/16`, `fe80::/10`), or domains you list in settings, to third parties
-  - Customisable output format for each indicator type, with a preview
-  - Optional links from each annotation to the full VirusTotal or AbuseIPDB report
-  - Right-click context menu and command palette support for checking highlighted text
+**Reputation analysis**
+- Finds IPv4 and IPv6 addresses, domains and URLs in a note, including defanged ones
+  (e.g. `8[.]8[.]8[.]8`, `evil[.]com`, `hxxps://evil[.]com/login`).
+- Checks IPs with VirusTotal and AbuseIPDB, and domains and URLs with VirusTotal.
+- Caches results to minimise API calls, and skips IOCs that are already annotated.
+- Never sends private or reserved addresses (e.g. `10.0.0.0/8`, `192.168.0.0/16`, `fe80::/10`), or
+  domains you list in settings, to third parties.
+- Customisable output for each indicator type, with a preview, and optional links to the full
+  VirusTotal or AbuseIPDB report.
+- Works from the command palette, your hotkeys, or the right-click menu on highlighted text.
 
-- **Defanging and Refanging**
-  - Defang or refang IPs, domains and URLs in the current note or highlighted area with a single command
-  - Right-click menu options for defanging and refanging, shown only when they apply
-  - Supports both full defanging and last-dot defanging
-  - Maintains original note formatting, and leaves links, wikilinks, frontmatter and report links in annotations working
+**Defanging and refanging**
+- Defang or refang IPs, domains and URLs in the current note or a highlighted area with one command.
+- Right-click options that only appear when they apply.
+- Full defanging or last-dot defanging.
+- Keeps your formatting, and leaves links, wikilinks, frontmatter and report links in annotations
+  working.
 
-## Installation
+**Example**
 
-You can now install this plugin directly from within Obsidian:
-
-1. Open Obsidian settings
-2. Go to "Community plugins"
-3. Click "Browse"
-4. Search for "SOC Toolkit"
-5. Click "Install" and then "Enable"
-
-## Configuration
-
-Before you will be able to run reputation checks, you need to first configure your API keys:
-
-1. Get a VirusTotal API key from [VirusTotal](https://www.virustotal.com/gui/join-us)
-2. Get an AbuseIPDB API key from [AbuseIPDB](https://www.abuseipdb.com/account/api)
-3. Open Obsidian settings
-4. Go to Community Plugins > SOC Toolkit
-5. For each API key, choose an existing secret or create a new one and paste your key into it (keys are kept in Obsidian's secret storage, not in the plugin's settings file)
-6. Click "Test keys" to ensure both API keys are valid and working
-7. (Recommended) Add your organisation's domains under Indicators > "Never look up", so they're never sent to third parties
-8. (Recommended) Set your desired keybindings in Obsidian Hotkeys settings
-9. (Optional) Choose which indicator types to detect, and customise the output for each under Output (IPs, Domains, URLs)
-
-The free VirusTotal and AbuseIPDB APIs are for non-commercial use. If you're using the plugin for work, check whether your organisation needs its own licensed keys.
-
-## Usage
-
-### Reputation Analysis
-
-1. Open a note containing IP addresses, domains or URLs (regular or defanged)
-2. Use one of the following methods to check their reputation:
-   - Press your defined hotkey for "Check reputation in current note"
-   - Highlight what you wish to check, and then press your defined hotkey for "Check reputation in highlighted area"
-   - Highlight what you wish to check, and then open the right-click menu and select "Check reputation"
-   - Open the command palette (Ctrl/Cmd + P) and search for "Check reputation"
-3. The plugin will add reputation data below each line. You can configure the output in the plugin settings.
-
-The first IOC on each line is checked. Lines that already have an annotation underneath are skipped, so re-running a check only looks up new IOCs.
-
-When checking a whole note, link targets, wikilinks and frontmatter are ignored, as are domains that look like filenames (e.g. `notes.md`, `script.sh`) unless they're defanged. Highlight text to check these anyway.
-
-### Defanging and Refanging
-
-1. Open a note containing IP addresses, domains or URLs
-2. Use one of the following methods to defang them:
-   - Press your defined hotkey for "Defang IOCs in current note" or "Defang IOCs in highlighted area"
-   - Highlight IOCs, right-click and select "Defang IOCs"
-   - Open the command palette (Ctrl/Cmd + P) and search for "Defang IOCs"
-3. The plugin will defang them (e.g. `hxxps://evil[.]com/login`) while maintaining the original formatting
-
-Refanging works the same way, using the "Refang IOCs in current note" and "Refang IOCs in highlighted area" commands or the "Refang IOCs" right-click option. This is handy for pasting IOCs into other tools.
-
-## Example
-
-Before:
-```
-IOCs involved in incident:
-- 8.8.8.8
-- login-verify[.]com
-- hxxps://login-verify[.]com/auth
-```
-
-After checking reputation:
 ```
 IOCs involved in incident:
 - 8.8.8.8
@@ -95,24 +60,71 @@ IOCs involved in incident:
   - VirusTotal: 9/95 vendors flagged as malicious
 ```
 
-## Privacy
+## Install
 
-This plugin:
-- Sends IP addresses to VirusTotal and AbuseIPDB, and domains and URLs to VirusTotal, for reputation checking
-- Never sends private or reserved IP addresses, or domains on your "Never look up" list
-- Only looks URLs up; it never submits them for scanning
-- Stores API keys in Obsidian's secret storage (requires Obsidian 1.11.4 or later); keys saved by older versions are moved there automatically
-- Caches results locally to minimise API calls
+In Obsidian, open **Settings → Community plugins → Browse**, search for **SOC Toolkit**, then
+**Install** and **Enable**. Or use the [install link][install]. It needs Obsidian 1.11.4 or later.
+
+## Getting started
+
+Reputation checks need API keys:
+
+1. Get a [VirusTotal API key](https://www.virustotal.com/gui/join-us) and an
+   [AbuseIPDB API key](https://www.abuseipdb.com/account/api).
+2. Open **Settings → Community plugins → SOC Toolkit**.
+3. For each key, choose an existing secret or create a new one and paste your key into it. Keys are
+   kept in Obsidian's secret storage, not in the plugin's settings file.
+4. Click **Test keys** to check both work.
+5. Recommended: add your organisation's domains under **Indicators → Never look up**, so they're
+   never sent to third parties.
+6. Recommended: set hotkeys for the commands in **Settings → Hotkeys**.
+7. Optional: choose which indicator types to detect, and customise the output for each under
+   **Output** (IPs, Domains, URLs).
+
+Then, in a note with IOCs:
+
+- **Check reputation** with "Check reputation in current note", or highlight text and use "Check
+  reputation in highlighted area" or the right-click **Check reputation**. Reputation data is added
+  below each line.
+- **Defang** with "Defang IOCs in current note" / "Defang IOCs in highlighted area" or the
+  right-click **Defang IOCs**. **Refang** works the same way, which is handy for pasting IOCs into
+  other tools.
+
+## Good to know
+
+- **One IOC per line.** The first IOC on each line is checked. Lines that already have an annotation
+  underneath are skipped, so re-running a check only looks up new IOCs.
+- **What a whole-note check ignores:** link targets, wikilinks, frontmatter, and domains that look
+  like filenames (e.g. `notes.md`, `script.sh`) unless they're defanged. Highlight text to check
+  these anyway.
+- **API terms.** The free VirusTotal and AbuseIPDB APIs are for non-commercial use. If you use the
+  plugin for work, check whether your organisation needs its own licensed keys.
+- **Privacy.** IPs go to VirusTotal and AbuseIPDB, domains and URLs to VirusTotal, and nothing else
+  leaves your vault. Results are cached locally. Keys saved by older versions are moved to secret
+  storage automatically.
 
 ## Roadmap
 
 - [x] IP reputation checking
 - [x] IP defanging
 - [x] URL and domain defanging
-- [x] Domain/URL reputation analysis
+- [x] Domain and URL reputation analysis
 - [ ] More providers (e.g. URLhaus)
 - [ ] File hash analysis
 
+## Contributing
+
+Bug reports and ideas are welcome in [Issues](../../issues).
+
 ## License
 
-This project is licensed under the GPLv3 License - see the LICENSE file for details.
+[GPL-3.0](LICENSE).
+
+[release badge]: https://img.shields.io/github/v/release/michaelmassoni/obsidian-soc-toolkit?style=for-the-badge&color=7C3AED
+[releases]: https://github.com/michaelmassoni/obsidian-soc-toolkit/releases
+[obsidian badge]: https://img.shields.io/badge/Obsidian-1.11.4%2B-7C3AED?style=for-the-badge&logo=obsidian&logoColor=white
+[install]: https://obsidian.md/plugins?id=soc-toolkit
+[ts badge]: https://img.shields.io/badge/Built%20with-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
+[ts]: https://www.typescriptlang.org/
+[license badge]: https://img.shields.io/badge/License-GPL--3.0-blue.svg?style=for-the-badge
+[license]: LICENSE
