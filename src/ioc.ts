@@ -39,9 +39,10 @@ const IPV4_REGEX = /\b\d{1,3}(?:(?:\.|\[\.\])\d{1,3}){3}\b/g;
 /**
  * IPv6 candidates, plain or defanged with [:]. These over-match (e.g. 12:30:45), so every
  * match must be checked with isValidIPv6. The embedded IPv4 alternative comes first so
- * that ::ffff:1.2.3.4 isn't cut off at the first dot.
+ * that ::ffff:1.2.3.4 isn't cut off at the first dot. The first group is the character
+ * before the address, which mustn't be part of a longer token (see prefixedMatches).
  */
-const IPV6_REGEX = /(?<![0-9A-Za-z:.[\]])(?:[0-9a-fA-F]{0,4}(?::|\[:\])){2,7}(?:\d{1,3}(?:(?:\.|\[\.\])\d{1,3}){3}|[0-9a-fA-F]{1,4})?(?:%[0-9A-Za-z]+)?(?![0-9A-Za-z:])/g;
+const IPV6_REGEX = /(^|[^0-9A-Za-z:.[\]])(?:[0-9a-fA-F]{0,4}(?::|\[:\])){2,7}(?:\d{1,3}(?:(?:\.|\[\.\])\d{1,3}){3}|[0-9a-fA-F]{1,4})?(?:%[0-9A-Za-z]+)?(?![0-9A-Za-z:])/g;
 
 /**
  * Check that every octet of a plain IPv4 string is 0-255
@@ -148,8 +149,10 @@ const TLD = '(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})';
 
 /**
  * Domains, plain or defanged with [.] or (.). Candidates are checked against the IANA TLD list.
+ * The first group is the character before the domain, which mustn't be part of a longer
+ * token or path (see prefixedMatches).
  */
-const DOMAIN_REGEX = new RegExp(String.raw`(?<![\w.\-\]\)/\\])(?:${LABEL}${DOT})+${TLD}(?![\w-]|${DOT}[a-z0-9])`, 'gi');
+const DOMAIN_REGEX = new RegExp(String.raw`(^|[^\w.\-\]\)/\\])(?:${LABEL}${DOT})+${TLD}(?![\w-]|${DOT}[a-z0-9])`, 'gi');
 
 /**
  * TLDs that are also common file extensions. In whole-note scans, plain domains ending in
@@ -240,7 +243,7 @@ export function defangIOC(type: IOCType, value: string, method: TransformOptions
     if (type === 'ip' && value.includes(':')) {
         // Replace only single ':' with '[:]', leave '::' untouched (this is due to how Obsidian handles "[::]" in markdown)
         // An embedded IPv4 address (::ffff:1.2.3.4) is defanged like any other
-        return value.replace(/(?<!:):(?!:)/g, '[:]')
+        return value.replace(/:+/g, colons => colons === ':' ? '[:]' : colons)
             .replace(/\d{1,3}(?:\.\d{1,3}){3}$/, ipv4 => defangDots(ipv4, method));
     }
     return defangDots(value, method);
@@ -278,6 +281,18 @@ function allMatches(regex: RegExp, text: string): RegExpExecArray[] {
 }
 
 /**
+ * Run a regex whose first group matches the character before the IOC (or the start of the
+ * text), and return just the IOC part of each match. This stands in for a lookbehind, which
+ * iOS before 16.4 can't parse.
+ */
+function prefixedMatches(regex: RegExp, text: string): { raw: string; index: number }[] {
+    return allMatches(regex, text).map(match => ({
+        raw: match[0].slice(match[1].length),
+        index: match.index + match[1].length
+    }));
+}
+
+/**
  * Find the IOCs in text, in order of appearance. URLs take priority over the domains and IPs
  * inside them, and IPs over domains.
  */
@@ -305,10 +320,10 @@ export function findIOCs(text: string, options: DetectOptions): IOC[] {
     }
 
     if (options.types.ip) {
-        for (const match of allMatches(IPV6_REGEX, text)) {
-            const value = refangText(match[0]).toLowerCase();
+        for (const match of prefixedMatches(IPV6_REGEX, text)) {
+            const value = refangText(match.raw).toLowerCase();
             if (isValidIPv6(value)) {
-                add('ip', match[0], match.index, value);
+                add('ip', match.raw, match.index, value);
             }
         }
         for (const match of allMatches(IPV4_REGEX, text)) {
@@ -320,12 +335,12 @@ export function findIOCs(text: string, options: DetectOptions): IOC[] {
     }
 
     if (options.types.domain) {
-        for (const match of allMatches(DOMAIN_REGEX, text)) {
-            const value = refangText(match[0]).toLowerCase();
+        for (const match of prefixedMatches(DOMAIN_REGEX, text)) {
+            const value = refangText(match.raw).toLowerCase();
             const tld = value.slice(value.lastIndexOf('.') + 1);
-            const looksLikeFile = options.wholeNote && !isDefanged(match[0]) && FILE_EXTENSION_TLDS.has(tld);
+            const looksLikeFile = options.wholeNote && !isDefanged(match.raw) && FILE_EXTENSION_TLDS.has(tld);
             if (isValidDomain(value) && !looksLikeFile) {
-                add('domain', match[0], match.index, value);
+                add('domain', match.raw, match.index, value);
             }
         }
     }

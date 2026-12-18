@@ -116,7 +116,7 @@ function vtAnalysisFields(attributes: any): { [field: string]: string } {
         undetectedCount: String(stats.undetected || 0),
         lastAnalysisDate: formatTimestamp(attributes.last_analysis_date),
         reputation: typeof attributes.reputation === 'number' ? String(attributes.reputation) : '',
-        categories: unique(Object.values(attributes.categories || {}) as string[]).join(', '),
+        categories: unique(Object.values<string>(attributes.categories || {})).join(', '),
         tags: (attributes.tags || []).join(', ')
     };
 }
@@ -234,7 +234,7 @@ const virustotal: Provider = {
             }
             const attributes = data.data?.attributes || {};
             const created: number | undefined = attributes.creation_date;
-            const ranks = Object.entries(attributes.popularity_ranks || {}) as [string, any][];
+            const ranks = Object.entries<{ rank: number }>(attributes.popularity_ranks || {});
             const best = ranks.sort((a, b) => a[1].rank - b[1].rank)[0];
             const addresses = (attributes.last_dns_records || []).filter((record: any) => record.type === 'A' || record.type === 'AAAA')
                 .map((record: any) => defang(String(record.value)));
