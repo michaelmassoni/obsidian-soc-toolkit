@@ -51,7 +51,7 @@ async function apiGet(name: string, url: string, headers: Record<string, string>
     try {
         response = await requestUrl({ url, method: 'GET', headers: { ...headers, 'Accept': 'application/json' }, throw: false });
     } catch (error) {
-        throw new Error(`Couldn't reach ${name} (${error.message})`);
+        throw new Error(`Couldn't reach ${name} (${error instanceof Error ? error.message : String(error)})`);
     }
 
     let data;

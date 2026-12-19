@@ -323,7 +323,7 @@ export default class SOCToolkitPlugin extends Plugin {
                     results.set(key, await this.getReputation(ioc));
                 } catch (error) {
                     console.error(`Error checking ${ioc.value}:`, error);
-                    errors.push(`${this.defangText(ioc.value)}: ${error.message}`);
+                    errors.push(`${this.defangText(ioc.value)}: ${error instanceof Error ? error.message : String(error)}`);
                 }
             }
         } finally {
@@ -438,7 +438,7 @@ export default class SOCToolkitPlugin extends Plugin {
                 return [provider.id, ''] as const;
             } catch (error) {
                 console.error(`${provider.name} API key test error:`, error);
-                return [provider.id, error.message || 'Unknown error'] as const;
+                return [provider.id, (error instanceof Error && error.message) || 'Unknown error'] as const;
             }
         }));
         const errors = {} as { [provider in ProviderId]: string };
